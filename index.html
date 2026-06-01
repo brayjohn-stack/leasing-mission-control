@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commercial Leasing Mission Control</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --surface2: #F0F2F8;
+  --border: #E2E5EF;
+  --text: #1A1D2E;
+  --text2: #5B6080;
+  --text3: #9BA3C0;
+  --blue: #3B6FE8;
+  --blue-light: #EEF2FD;
+  --green: #22C55E;
+  --green-light: #DCFCE7;
+  --amber: #F59E0B;
+  --amber-light: #FEF3C7;
+  --red: #EF4444;
+  --red-light: #FEE2E2;
+  --purple: #8B5CF6;
+  --purple-light: #EDE9FE;
+  --teal: #14B8A6;
+  --teal-light: #CCFBF1;
+  --orange: #F97316;
+  --orange-light: #FFEDD5;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* NAV */
+.nav { background: var(--surface); border-bottom: 1.5px solid var(--border); padding: 0 24px; display: flex; align-items: center; gap: 0; position: sticky; top: 0; z-index: 100; height: 60px; }
+.nav-logo { font-weight: 800; font-size: 16px; color: var(--blue); margin-right: 32px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 8px; }
+.nav-logo span { background: var(--blue); color: #fff; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.nav-tabs { display: flex; gap: 2px; overflow-x: auto; }
+.nav-tab { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; border: none; background: transparent; color: var(--text2); transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+.nav-tab:hover { background: var(--surface2); color: var(--text); }
+.nav-tab.active { background: var(--blue-light); color: var(--blue); }
+.nav-tab .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+/* LAYOUT */
+.page { display: none; padding: 24px; max-width: 1200px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* CARDS */
+.card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; padding: 24px; }
+.card-sm { padding: 16px; border-radius: 12px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+/* HEADINGS */
+.page-title { font-size: 26px; font-weight: 800; letter-spacing: -0.8px; margin-bottom: 4px; }
+.page-subtitle { font-size: 14px; color: var(--text2); margin-bottom: 24px; }
+.section-label { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text3); margin-bottom: 12px; }
+
+/* METRIC CARDS */
+.metric { background: var(--surface2); border-radius: 12px; padding: 16px; }
+.metric-label { font-size: 12px; color: var(--text2); font-weight: 600; margin-bottom: 6px; }
+.metric-value { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+.metric-sub { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.metric-green { color: var(--green); }
+.metric-red { color: var(--red); }
+.metric-blue { color: var(--blue); }
+.metric-amber { color: var(--amber); }
+
+/* SLIDERS */
+.slider-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.slider-label { font-size: 13px; color: var(--text2); font-weight: 600; min-width: 130px; }
+.slider-val { font-size: 14px; font-weight: 700; color: var(--text); min-width: 90px; text-align: right; font-family: 'DM Mono', monospace; }
+input[type=range] { flex: 1; appearance: none; height: 6px; border-radius: 3px; background: var(--border); outline: none; cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--blue); cursor: pointer; box-shadow: 0 2px 6px rgba(59,111,232,0.4); }
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+/* PIPELINE VIZ */
+.pipe-container { display: flex; align-items: center; gap: 0; margin: 20px 0; }
+.pipe-box { flex: 1; background: var(--surface2); border-radius: 12px; padding: 14px; text-align: center; position: relative; }
+.pipe-arrow { color: var(--text3); font-size: 20px; margin: 0 4px; flex-shrink: 0; }
+.pipe-label { font-size: 11px; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+.pipe-value { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; font-family: 'DM Mono', monospace; }
+
+/* BADGE */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 100px; font-size: 12px; font-weight: 700; }
+.badge-green { background: var(--green-light); color: #15803d; }
+.badge-red { background: var(--red-light); color: #b91c1c; }
+.badge-blue { background: var(--blue-light); color: #1d4ed8; }
+.badge-amber { background: var(--amber-light); color: #92400e; }
+.badge-purple { background: var(--purple-light); color: #6d28d9; }
+
+/* BTN */
+.btn { padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; transition: all 0.15s; font-family: 'Plus Jakarta Sans', sans-serif; }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: #2d5bd6; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59,111,232,0.3); }
+.btn-ghost { background: var(--surface2); color: var(--text); border: 1.5px solid var(--border); }
+.btn-ghost:hover { background: var(--border); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-green:hover { background: #16a34a; }
+.btn-red { background: var(--red); color: #fff; }
+
+/* GAUGE */
+.gauge-wrap { position: relative; width: 160px; height: 80px; }
+.gauge-bg { fill: none; stroke: var(--border); stroke-width: 14; }
+.gauge-fill { fill: none; stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset 0.6s cubic-bezier(0.4,0,0.2,1), stroke 0.3s; }
+.gauge-text { font-family: 'DM Mono', monospace; }
+
+/* MODULE 2 - VEHICLES */
+.vehicle-card { background: var(--surface2); border-radius: 14px; padding: 16px; border: 2px solid transparent; cursor: pointer; transition: all 0.2s; }
+.vehicle-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+.vehicle-card.selected { border-color: var(--blue); background: var(--blue-light); }
+.vehicle-icon { font-size: 40px; text-align: center; margin-bottom: 8px; }
+.vehicle-name { font-size: 13px; font-weight: 700; text-align: center; margin-bottom: 12px; }
+.vehicle-bar-wrap { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
+.vehicle-bar { height: 100%; border-radius: 4px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+.vehicle-bar-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); font-weight: 600; }
+
+/* MODULE 3 - DOWNTIME */
+.biz-card { background: var(--surface2); border-radius: 12px; padding: 14px; cursor: pointer; border: 2px solid transparent; transition: all 0.2s; text-align: center; }
+.biz-card:hover, .biz-card.selected { border-color: var(--blue); background: var(--blue-light); }
+.biz-icon { font-size: 32px; margin-bottom: 6px; }
+.biz-name { font-size: 13px; font-weight: 700; }
+
+/* MODULE 4 - WAR ROOM */
+.war-col { background: var(--surface); border-radius: 16px; border: 2px solid var(--border); padding: 20px; flex: 1; transition: all 0.3s; }
+.war-col.winner { border-color: var(--green); box-shadow: 0 0 0 3px rgba(34,197,94,0.15); }
+.war-header { font-size: 18px; font-weight: 800; text-align: center; margin-bottom: 4px; }
+.war-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.war-row:last-child { border-bottom: none; }
+.war-key { color: var(--text2); font-weight: 600; }
+.war-val { font-weight: 700; font-family: 'DM Mono', monospace; }
+
+/* MODULE 5 - OBJECTION */
+.chat-bubble { background: var(--surface2); border-radius: 16px 16px 16px 4px; padding: 14px 18px; margin-bottom: 12px; font-size: 15px; line-height: 1.5; max-width: 85%; border-left: 4px solid var(--red); }
+.chat-bubble.mine { background: var(--blue-light); border-radius: 16px 16px 4px 16px; border-left: none; border-right: 4px solid var(--blue); margin-left: auto; }
+.response-input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 2px solid var(--border); font-size: 14px; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--surface2); resize: none; outline: none; color: var(--text); }
+.response-input:focus { border-color: var(--blue); }
+.score-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin: 8px 0; }
+.score-fill { height: 100%; border-radius: 4px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+
+/* MODULE 6 - MATH GYM */
+.math-q { font-size: 48px; font-weight: 800; text-align: center; letter-spacing: -2px; font-family: 'DM Mono', monospace; margin: 20px 0; color: var(--blue); }
+.math-input { width: 100%; max-width: 300px; padding: 16px 20px; font-size: 28px; font-weight: 700; text-align: center; border-radius: 14px; border: 3px solid var(--border); background: var(--surface2); font-family: 'DM Mono', monospace; outline: none; color: var(--text); margin: 0 auto; display: block; }
+.math-input:focus { border-color: var(--blue); }
+.math-input.correct { border-color: var(--green); background: var(--green-light); color: #15803d; }
+.math-input.wrong { border-color: var(--red); background: var(--red-light); color: #b91c1c; }
+.streak-display { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 16px 0; }
+.streak-dot { width: 16px; height: 16px; border-radius: 50%; background: var(--border); transition: all 0.3s; }
+.streak-dot.hit { background: var(--green); transform: scale(1.2); }
+.streak-dot.miss { background: var(--red); }
+
+/* FLOW ANIMATION */
+@keyframes flow { 0% { stroke-dashoffset: 100; } 100% { stroke-dashoffset: 0; } }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.anim-fade { animation: fadeIn 0.3s ease; }
+
+/* RESULT BOX */
+.result-highlight { background: linear-gradient(135deg, var(--blue-light) 0%, var(--purple-light) 100%); border-radius: 16px; padding: 24px; text-align: center; margin: 20px 0; border: 2px solid rgba(59,111,232,0.15); }
+
+/* SCENARIO BUTTONS */
+.scenario-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.scenario-btn { padding: 8px 16px; border-radius: 100px; font-size: 13px; font-weight: 700; cursor: pointer; border: 2px solid var(--border); background: var(--surface); color: var(--text2); transition: all 0.15s; }
+.scenario-btn:hover, .scenario-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+/* OUTCOME CARDS */
+.outcome-row { display: flex; gap: 12px; }
+.outcome-card { flex: 1; border-radius: 14px; padding: 16px; text-align: center; border: 2px solid transparent; }
+.outcome-up { background: var(--green-light); border-color: rgba(34,197,94,0.3); }
+.outcome-down { background: var(--red-light); border-color: rgba(239,68,68,0.3); }
+.outcome-flat { background: var(--amber-light); border-color: rgba(245,158,11,0.3); }
+.outcome-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+.outcome-emoji { font-size: 28px; margin-bottom: 6px; }
+.outcome-desc { font-size: 13px; font-weight: 600; }
+
+/* DEPRECIATION CURVES */
+.depr-wrap { position: relative; }
+
+/* PROGRESS RING */
+.progress-ring { transition: stroke-dashoffset 0.5s ease; }
+
+/* TAB WITHIN MODULE */
+.mod-tabs { display: flex; gap: 4px; margin-bottom: 20px; background: var(--surface2); padding: 4px; border-radius: 10px; }
+.mod-tab { flex: 1; padding: 8px; text-align: center; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; color: var(--text2); border: none; background: transparent; }
+.mod-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .page { padding: 16px; }
+}
+
+/* CELEBRATION */
+@keyframes confetti-fall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+.confetti-piece { position: fixed; width: 10px; height: 10px; top: 0; border-radius: 2px; animation: confetti-fall 2s ease-in forwards; pointer-events: none; z-index: 9999; }
+
+/* MOBILE NAV SCROLL */
+.nav { scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo"><span>🚛</span> LeasingOS</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('trac')" data-page="trac">
+      <span class="dot" style="background:#3B6FE8"></span> TRAC Machine
+    </button>
+    <button class="nav-tab" onclick="showPage('residual')" data-page="residual">
+      <span class="dot" style="background:#F59E0B"></span> Residual Arena
+    </button>
+    <button class="nav-tab" onclick="showPage('downtime')" data-page="downtime">
+      <span class="dot" style="background:#EF4444"></span> Downtime Engine
+    </button>
+    <button class="nav-tab" onclick="showPage('warroom')" data-page="warroom">
+      <span class="dot" style="background:#8B5CF6"></span> War Room
+    </button>
+    <button class="nav-tab" onclick="showPage('objections')" data-page="objections">
+      <span class="dot" style="background:#14B8A6"></span> Objection Sim
+    </button>
+    <button class="nav-tab" onclick="showPage('mathgym')" data-page="mathgym">
+      <span class="dot" style="background:#22C55E"></span> Math Gym
+    </button>
+  </div>
+</nav>
+
+<!-- ======= MODULE 1: TRAC MACHINE ======= -->
+<div class="page active" id="page-trac">
+  <div class="page-title">🔧 TRAC Lease Machine</div>
+  <div class="page-subtitle">Drag sliders — watch money flow in real time. Learn by doing, not memorizing.</div>
+
+  <div class="scenario-btns">
+    <button class="scenario-btn active" onclick="setScenario('standard')">Standard Deal</button>
+    <button class="scenario-btn" onclick="setScenario('highrisk')">High Residual Risk</button>
+    <button class="scenario-btn" onclick="setScenario('lowdown')">No Money Down</button>
+    <button class="scenario-btn" onclick="setScenario('shortterm')">Short Term</button>
+    <button class="scenario-btn" onclick="setScenario('bigupfit')">Heavy Upfit</button>
+  </div>
+
+  <div class="grid-2">
+    <!-- INPUTS -->
+    <div class="card">
+      <div class="section-label">Deal Inputs</div>
+      <div class="slider-row">
+        <span class="slider-label">Vehicle Cost</span>
+        <input type="range" id="vehicleCost" min="30000" max="200000" step="1000" value="85000" oninput="calcTRAC()">
+        <span class="slider-val" id="vehicleCostVal">$85,000</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Upfit Cost</span>
+        <input type="range" id="upfitCost" min="0" max="50000" step="500" value="12000" oninput="calcTRAC()">
+        <span class="slider-val" id="upfitCostVal">$12,000</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Fees & Taxes</span>
+        <input type="range" id="fees" min="0" max="8000" step="100" value="2500" oninput="calcTRAC()">
+        <span class="slider-val" id="feesVal">$2,500</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Down Payment</span>
+        <input type="range" id="downPayment" min="0" max="40000" step="500" value="0" oninput="calcTRAC()">
+        <span class="slider-val" id="downPaymentVal">$0</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Term (months)</span>
+        <input type="range" id="term" min="24" max="84" step="12" value="48" oninput="calcTRAC()">
+        <span class="slider-val" id="termVal">48 mo</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Residual %</span>
+        <input type="range" id="residualPct" min="5" max="60" step="1" value="25" oninput="calcTRAC()">
+        <span class="slider-val" id="residualPctVal">25%</span>
+      </div>
+      <div class="slider-row">
+        <span class="slider-label">Money Factor</span>
+        <input type="range" id="moneyFactor" min="0.0008" max="0.005" step="0.0001" value="0.0018" oninput="calcTRAC()">
+        <span class="slider-val" id="moneyFactorVal">0.0018</span>
+      </div>
+    </div>
+
+    <!-- PIPELINE + OUTPUTS -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <!-- Money Flow Pipeline -->
+      <div class="card">
+        <div class="section-label">Money Flow Pipeline</div>
+        <div class="pipe-container">
+          <div class="pipe-box" style="border: 2px solid var(--blue);">
+            <div class="pipe-label">Cap Cost</div>
+            <div class="pipe-value" id="pipeCapCost" style="color:var(--blue)">$0</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-box" style="border: 2px solid var(--amber);">
+            <div class="pipe-label">− Down</div>
+            <div class="pipe-value" id="pipeDown" style="color:var(--amber)">$0</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-box" style="border: 2px solid var(--purple);">
+            <div class="pipe-label">Net Cap</div>
+            <div class="pipe-value" id="pipeNetCap" style="color:var(--purple)">$0</div>
+          </div>
+        </div>
+        <div style="text-align:center;margin:8px 0;font-size:13px;color:var(--text2);">Net Cap Cost − Residual = Amount Being Financed</div>
+        
+        <!-- GAUGE -->
+        <div style="display:flex;align-items:center;justify-content:center;gap:24px;margin-top:8px;">
+          <div style="text-align:center;">
+            <div class="section-label">Monthly Payment</div>
+            <div class="metric-value metric-blue" id="monthlyPayment" style="font-size:36px;">$0</div>
+          </div>
+          <div style="text-align:center;">
+            <div class="section-label">Total Payments</div>
+            <div class="metric-value" id="totalPayments" style="font-size:24px;">$0</div>
+          </div>
+          <div style="text-align:center;">
+            <div class="section-label">Residual $</div>
+            <div class="metric-value metric-amber" id="residualDollar" style="font-size:24px;">$0</div>
+          </div>
+        </div>
+
+        <!-- APR display -->
+        <div style="text-align:center;margin-top:12px;">
+          <span class="badge badge-blue" id="aprBadge">APR: 0%</span>
+        </div>
+      </div>
+
+      <!-- End of Lease Outcomes -->
+      <div class="card">
+        <div class="section-label">End of Term — 3 Scenarios</div>
+        <div class="slider-row" style="margin-bottom:8px;">
+          <span class="slider-label" style="min-width:150px;">Actual Market Value</span>
+          <input type="range" id="actualValue" min="5000" max="120000" step="1000" value="40000" oninput="calcOutcomes()">
+          <span class="slider-val" id="actualValueVal">$40,000</span>
+        </div>
+        <div class="outcome-row" id="outcomeRow">
+          <div class="outcome-card outcome-up">
+            <div class="outcome-emoji">📈</div>
+            <div class="outcome-title" style="color:#15803d">Value > Residual</div>
+            <div class="outcome-desc" id="outcomeUp" style="color:#15803d">Customer wins</div>
+          </div>
+          <div class="outcome-card outcome-flat">
+            <div class="outcome-emoji">⚖️</div>
+            <div class="outcome-title" style="color:#92400e">Value = Residual</div>
+            <div class="outcome-desc" id="outcomeFlat" style="color:#92400e">Walk away</div>
+          </div>
+          <div class="outcome-card outcome-down">
+            <div class="outcome-emoji">📉</div>
+            <div class="outcome-title" style="color:#b91c1c">Value &lt; Residual</div>
+            <div class="outcome-desc" id="outcomeDown" style="color:#b91c1c">Customer owes more</div>
+          </div>
+        </div>
+        <div id="riskOwner" style="margin-top:12px;padding:12px;background:var(--surface2);border-radius:10px;font-size:13px;text-align:center;font-weight:600;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPRECIATION CHART -->
+  <div class="card" style="margin-top:16px;">
+    <div class="section-label">Depreciation + Payment Stream Visualization</div>
+    <div style="position:relative;height:260px;">
+      <canvas id="tracChart" role="img" aria-label="TRAC lease depreciation and payment stream chart">Visualization of vehicle depreciation vs residual over lease term.</canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ======= MODULE 2: RESIDUAL BATTLE ARENA ======= -->
+<div class="page" id="page-residual">
+  <div class="page-title">⚔️ Residual Battle Arena</div>
+  <div class="page-subtitle">Pick a vehicle. Guess which holds value best. Learn the patterns that win or lose deals.</div>
+
+  <div id="residualGame">
+    <!-- QUIZ MODE -->
+    <div id="quizMode" class="card" style="text-align:center;padding:32px;margin-bottom:20px;">
+      <div style="font-size:16px;font-weight:700;color:var(--text2);margin-bottom:12px;">QUICK FIRE ROUND</div>
+      <div class="math-q" id="residualQuestion" style="font-size:28px;font-family:'Plus Jakarta Sans';letter-spacing:-0.5px;">Which depreciates FASTEST in year 1?</div>
+      <div class="grid-3" style="margin:20px 0;gap:12px;" id="residualChoices"></div>
+      <div id="residualResult" style="display:none;padding:20px;border-radius:14px;margin-top:12px;font-size:15px;font-weight:600;"></div>
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="nextResidualQ()">Next Question →</button>
+    </div>
+
+    <!-- VEHICLE COMPARISON -->
+    <div class="section-label">COMPARE ALL VEHICLES</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:20px;">
+      <div class="vehicle-card" onclick="selectVehicle(this,'pickup')">
+        <div class="vehicle-icon">🛻</div>
+        <div class="vehicle-name">Pickup Truck</div>
+        <div class="vehicle-bar-label"><span>Residual</span><span>42%</span></div>
+        <div class="vehicle-bar-wrap"><div class="vehicle-bar" style="width:42%;background:var(--green);"></div></div>
+        <div class="vehicle-bar-label"><span>Depr Y1</span><span>18%</span></div>
+        <div class="vehicle-bar-wrap"><div class="vehicle-bar" style="width:18%;background:var(--amber);"></div></div>
+      </div>
+      <div class="vehicle-card" onclick="selectVehicle(this,'transit')">
+        <div class="vehicle-icon">🚐</div>
+        <div class="vehicle-name">Transit Van</div>
+        <div class="vehicle-bar-label"><span>Residual</span><span>32%</span></div>
+        <div class="vehicle-bar-wrap"><div class="vehicle-bar" style="width:32%;background:var(--amber);"></div></div>
+        <div class="vehicle-bar-label"><span>Depr Y1</span><span>28%</span></div>
+        <div class="vehicle-bar-wrap"><div class="vehicle-bar" style="width:28%;background:var(--orange);"></div></div>
+      </div>
+      <div class="vehicle-card" onclick="selectVehicle(this,'box')">
+        <div class="vehicle-icon">📦</div>
+        <div class="vehicle-name">Box Truck</div>
+        <div class="vehicle-bar-label"><span>Residual</span><span>18%</span></div>
+        <div class="vehicle-bar-wrap"><div class="vehicle-bar" style="width:18%;background:var(--orange);"></div></div>
+        <div class="vehicle-bar-label"><span>Depr Y1</span><span>38%</span></div>
+        <div class="vehicle-bar-wrap"><div class="vehicle-bar" style="width:38%;background:var(--red);"></div></div>
+      </div>
+      <div class="vehicle-card" onclick="selectVehicle(this,'service')">
+        <div class="vehicle-icon">🔧</div>
+        <div class="vehicle-name">Service Body</div>
+        <div class="vehicle-bar-label"><span>Residual</span><span>22%</span></div>
+        <div class="vehicle-bar-wrap"><div class="vehicle-bar" style="width:22%;background:var(--orange);"></div></div>
+        <div class="vehicle-bar-label"><span>Depr Y1</span><span>35%</span></div>
+        <div class="vehicle-bar-wrap"><div class="vehicle-bar" style="width:35%;background:var(--red);"></div></div>
+      </div>
+      <div class="vehicle-card" onclick="selectVehicle(this,'dump')">
+        <div class="vehicle-icon">🚛</div>
+        <div class="vehicle-name">Dump Truck</div>
+        <div class="vehicle-bar-label"><span>Residual</span><span>28%</span></div>
+        <div class="vehicle-bar-wrap"><div class="vehicle-bar" style="width:28%;background:var(--amber);"></div></div>
+        <div class="vehicle-bar-label"><span>Depr Y1</span><span>25%</span></div>
+        <div class="vehicle-bar-wrap"><div class="vehicle-bar" style="width:25%;background:var(--amber);"></div></div>
+      </div>
+      <div class="vehicle-card" onclick="selectVehicle(this,'cargo')">
+        <div class="vehicle-icon">🚌</div>
+        <div class="vehicle-name">Cargo Van</div>
+        <div class="vehicle-bar-label"><span>Residual</span><span>30%</span></div>
+        <div class="vehicle-bar-wrap"><div class="vehicle-bar" style="width:30%;background:var(--amber);"></div></div>
+        <div class="vehicle-bar-label"><span>Depr Y1</span><span>30%</span></div>
+        <div class="vehicle-bar-wrap"><div class="vehicle-bar" style="width:30%;background:var(--orange);"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-label">Depreciation Curves — All Vehicles</div>
+      <div style="position:relative;height:300px;">
+        <canvas id="deprChart" role="img" aria-label="Depreciation curves for different vehicle types over 5 years">Shows how each vehicle type loses value over 5 years.</canvas>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;" class="card">
+      <div class="section-label">Risk Insight</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+        <div style="background:var(--green-light);border-radius:12px;padding:16px;text-align:center;">
+          <div style="font-size:28px;">🛻</div>
+          <div style="font-size:13px;font-weight:700;color:#15803d;margin-top:4px;">Best Residual</div>
+          <div style="font-size:12px;color:#15803d;margin-top:4px;">Pickup Trucks — strong consumer demand keeps auction values high</div>
+        </div>
+        <div style="background:var(--red-light);border-radius:12px;padding:16px;text-align:center;">
+          <div style="font-size:28px;">📦</div>
+          <div style="font-size:13px;font-weight:700;color:#b91c1c;margin-top:4px;">Most Risk</div>
+          <div style="font-size:12px;color:#b91c1c;margin-top:4px;">Box Trucks — specialized use = narrow resale market</div>
+        </div>
+        <div style="background:var(--amber-light);border-radius:12px;padding:16px;text-align:center;">
+          <div style="font-size:28px;">📉</div>
+          <div style="font-size:13px;font-weight:700;color:#92400e;margin-top:4px;">Fastest Drop</div>
+          <div style="font-size:12px;color:#92400e;margin-top:4px;">Upfitted vehicles lose value fastest — custom bodies hurt resale</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= MODULE 3: DOWNTIME ENGINE ======= -->
+<div class="page" id="page-downtime">
+  <div class="page-title">💥 Downtime Cost Engine</div>
+  <div class="page-subtitle">One broken truck costs more than you think. Show owners the real number.</div>
+
+  <div class="grid-2">
+    <div>
+      <div class="section-label">Choose a Business</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:20px;">
+        <div class="biz-card selected" onclick="selectBiz(this,'hvac',1800)" id="biz-hvac">
+          <div class="biz-icon">❄️</div><div class="biz-name">HVAC</div>
+        </div>
+        <div class="biz-card" onclick="selectBiz(this,'plumbing',1500)" id="biz-plumbing">
+          <div class="biz-icon">🔧</div><div class="biz-name">Plumbing</div>
+        </div>
+        <div class="biz-card" onclick="selectBiz(this,'electrical',2000)" id="biz-electrical">
+          <div class="biz-icon">⚡</div><div class="biz-name">Electrical</div>
+        </div>
+        <div class="biz-card" onclick="selectBiz(this,'roofing',2500)" id="biz-roofing">
+          <div class="biz-icon">🏠</div><div class="biz-name">Roofing</div>
+        </div>
+        <div class="biz-card" onclick="selectBiz(this,'construction',3000)" id="biz-construction">
+          <div class="biz-icon">🏗️</div><div class="biz-name">Construction</div>
+        </div>
+        <div class="biz-card" onclick="selectBiz(this,'landscaping',1200)" id="biz-landscaping">
+          <div class="biz-icon">🌿</div><div class="biz-name">Landscaping</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Adjust Scenario</div>
+        <div class="slider-row">
+          <span class="slider-label">Revenue/Truck/Day</span>
+          <input type="range" id="revPerTruck" min="500" max="5000" step="100" value="1800" oninput="calcDowntime()">
+          <span class="slider-val" id="revPerTruckVal">$1,800</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Days Down</span>
+          <input type="range" id="daysDown" min="1" max="30" step="1" value="5" oninput="calcDowntime()">
+          <span class="slider-val" id="daysDownVal">5 days</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Trucks Affected</span>
+          <input type="range" id="trucksAffected" min="1" max="20" step="1" value="2" oninput="calcDowntime()">
+          <span class="slider-val" id="trucksAffectedVal">2 trucks</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Profit Margin</span>
+          <input type="range" id="profitMargin" min="5" max="50" step="1" value="25" oninput="calcDowntime()">
+          <span class="slider-val" id="profitMarginVal">25%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOWNTIME RESULTS -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card" style="background:var(--red-light);border-color:rgba(239,68,68,0.3);">
+        <div class="section-label" style="color:#b91c1c;">💸 Revenue Lost</div>
+        <div class="metric-value" id="revLost" style="font-size:48px;color:var(--red);">$0</div>
+        <div id="revLostSub" class="metric-sub" style="color:#b91c1c;"></div>
+      </div>
+      <div class="grid-2">
+        <div class="metric" style="background:var(--amber-light);">
+          <div class="metric-label">Profit Lost</div>
+          <div class="metric-value metric-amber" id="profitLost">$0</div>
+        </div>
+        <div class="metric" style="background:var(--purple-light);">
+          <div class="metric-label">Jobs Missed</div>
+          <div class="metric-value" id="jobsMissed" style="color:var(--purple);">0</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-label">Annual Downtime Cost (if this repeats 4×/yr)</div>
+        <div class="metric-value metric-red" id="annualCost" style="font-size:36px;">$0</div>
+        <div style="margin-top:12px;font-size:13px;color:var(--text2);">vs. average <strong>lease payment</strong>:</div>
+        <div id="vsLease" style="margin-top:8px;font-size:15px;font-weight:700;color:var(--green);"></div>
+      </div>
+      <div class="card" style="background:var(--blue-light);border-color:rgba(59,111,232,0.2);">
+        <div class="section-label" style="color:#1d4ed8;">💬 TALK TRACK</div>
+        <div id="talkTrack" style="font-size:14px;color:#1d4ed8;font-weight:600;line-height:1.6;font-style:italic;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px;">
+    <div class="section-label">Downtime Loss — Monthly Simulation</div>
+    <div style="position:relative;height:220px;">
+      <canvas id="downtimeChart" role="img" aria-label="Monthly downtime cost chart showing cumulative losses">Monthly revenue loss from downtime events.</canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ======= MODULE 4: WAR ROOM ======= -->
+<div class="page" id="page-warroom">
+  <div class="page-title">⚔️ TRAC vs Finance vs Cash War Room</div>
+  <div class="page-subtitle">Adjust the deal. Watch the winner change. Know instantly which structure wins and why.</div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="section-label">Configure the Deal</div>
+    <div class="grid-2">
+      <div>
+        <div class="slider-row">
+          <span class="slider-label">Vehicle Price</span>
+          <input type="range" id="wrVehicle" min="40000" max="200000" step="2000" value="80000" oninput="calcWarRoom()">
+          <span class="slider-val" id="wrVehicleVal">$80,000</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Term (months)</span>
+          <input type="range" id="wrTerm" min="24" max="84" step="12" value="60" oninput="calcWarRoom()">
+          <span class="slider-val" id="wrTermVal">60 mo</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Tax Rate</span>
+          <input type="range" id="wrTax" min="15" max="40" step="1" value="28" oninput="calcWarRoom()">
+          <span class="slider-val" id="wrTaxVal">28%</span>
+        </div>
+      </div>
+      <div>
+        <div class="slider-row">
+          <span class="slider-label">Interest Rate</span>
+          <input type="range" id="wrRate" min="4" max="14" step="0.5" value="7" oninput="calcWarRoom()">
+          <span class="slider-val" id="wrRateVal">7%</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">TRAC Residual</span>
+          <input type="range" id="wrResidual" min="10" max="50" step="1" value="25" oninput="calcWarRoom()">
+          <span class="slider-val" id="wrResidualVal">25%</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Working Capital Need</span>
+          <input type="range" id="wrCapital" min="0" max="200000" step="5000" value="50000" oninput="calcWarRoom()">
+          <span class="slider-val" id="wrCapitalVal">$50,000</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:16px;flex-wrap:wrap;">
+    <div class="war-col" id="colTRAC">
+      <div class="war-header" style="color:var(--blue);">🔵 TRAC Lease</div>
+      <div style="text-align:center;margin-bottom:12px;"><span class="badge badge-blue" id="tracBadge">Calculating...</span></div>
+      <div class="war-row"><span class="war-key">Monthly Payment</span><span class="war-val" id="wrTracPmt">—</span></div>
+      <div class="war-row"><span class="war-key">Cash Required</span><span class="war-val" id="wrTracCash">$0</span></div>
+      <div class="war-row"><span class="war-key">Tax Deduction</span><span class="war-val" id="wrTracTax" style="color:var(--green)">—</span></div>
+      <div class="war-row"><span class="war-key">Balance Sheet</span><span class="war-val" id="wrTracBS">Off</span></div>
+      <div class="war-row"><span class="war-key">Residual Risk</span><span class="war-val" id="wrTracRisk">Low</span></div>
+      <div class="war-row"><span class="war-key">Ownership</span><span class="war-val">Lessor</span></div>
+      <div class="war-row"><span class="war-key">Working Capital</span><span class="war-val" id="wrTracWC" style="color:var(--green)">Preserved</span></div>
+      <div id="tracPros" style="margin-top:12px;font-size:12px;color:var(--text2);line-height:1.6;"></div>
+    </div>
+
+    <div class="war-col" id="colFinance">
+      <div class="war-header" style="color:var(--purple);">🟣 Finance (Loan)</div>
+      <div style="text-align:center;margin-bottom:12px;"><span class="badge badge-purple" id="financeBadge">Calculating...</span></div>
+      <div class="war-row"><span class="war-key">Monthly Payment</span><span class="war-val" id="wrFinPmt">—</span></div>
+      <div class="war-row"><span class="war-key">Down Payment</span><span class="war-val" id="wrFinDown">—</span></div>
+      <div class="war-row"><span class="war-key">Interest Deduction</span><span class="war-val" id="wrFinTax" style="color:var(--green)">—</span></div>
+      <div class="war-row"><span class="war-key">Balance Sheet</span><span class="war-val" id="wrFinBS">On</span></div>
+      <div class="war-row"><span class="war-key">Residual Risk</span><span class="war-val" id="wrFinRisk">Customer</span></div>
+      <div class="war-row"><span class="war-key">Ownership</span><span class="war-val">You</span></div>
+      <div class="war-row"><span class="war-key">Working Capital</span><span class="war-val" id="wrFinWC" style="color:var(--amber)">Partially Tied</span></div>
+      <div id="financePros" style="margin-top:12px;font-size:12px;color:var(--text2);line-height:1.6;"></div>
+    </div>
+
+    <div class="war-col" id="colCash">
+      <div class="war-header" style="color:var(--amber);">🟡 Cash Purchase</div>
+      <div style="text-align:center;margin-bottom:12px;"><span class="badge badge-amber" id="cashBadge">Calculating...</span></div>
+      <div class="war-row"><span class="war-key">Monthly Payment</span><span class="war-val">$0</span></div>
+      <div class="war-row"><span class="war-key">Cash Required</span><span class="war-val" id="wrCashReq">—</span></div>
+      <div class="war-row"><span class="war-key">Depreciation</span><span class="war-val" id="wrCashTax" style="color:var(--green)">—</span></div>
+      <div class="war-row"><span class="war-key">Balance Sheet</span><span class="war-val">On (Asset)</span></div>
+      <div class="war-row"><span class="war-key">Residual Risk</span><span class="war-val">Full</span></div>
+      <div class="war-row"><span class="war-key">Ownership</span><span class="war-val">You</span></div>
+      <div class="war-row"><span class="war-key">Working Capital</span><span class="war-val" id="wrCashWC" style="color:var(--red)">Fully Tied</span></div>
+      <div id="cashPros" style="margin-top:12px;font-size:12px;color:var(--text2);line-height:1.6;"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;text-align:center;">
+    <div class="section-label">Monthly Cost Comparison</div>
+    <div style="position:relative;height:220px;">
+      <canvas id="warChart" role="img" aria-label="Bar chart comparing monthly costs of TRAC, finance, and cash options">Monthly cost comparison across three financing structures.</canvas>
+    </div>
+    <div id="warWinner" style="margin-top:16px;font-size:18px;font-weight:800;color:var(--green);"></div>
+  </div>
+</div>
+
+<!-- ======= MODULE 5: OBJECTION SIMULATOR ======= -->
+<div class="page" id="page-objections">
+  <div class="page-title">🎯 CFO Objection Simulator</div>
+  <div class="page-subtitle">Real business owners. Real objections. Train your responses until they're automatic.</div>
+
+  <div class="grid-2" style="align-items:start;">
+    <!-- CHARACTER SELECT -->
+    <div>
+      <div class="section-label">Choose Your Opponent</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
+        <div class="biz-card selected" onclick="selectCharacter(this,'dave')" id="char-dave" style="text-align:left;padding:14px;">
+          <div style="font-size:24px;margin-bottom:4px;">👷</div>
+          <div style="font-weight:700;font-size:14px;">Dave the Contractor</div>
+          <div style="font-size:12px;color:var(--text2);">Skeptical. Old school. "I own everything I have."</div>
+        </div>
+        <div class="biz-card" onclick="selectCharacter(this,'ray')" id="char-ray" style="text-align:left;padding:14px;">
+          <div style="font-size:24px;margin-bottom:4px;">🚚</div>
+          <div style="font-weight:700;font-size:14px;">Ray the Fleet Owner</div>
+          <div style="font-size:12px;color:var(--text2);">Analytical. Numbers-driven. 12 trucks.</div>
+        </div>
+        <div class="biz-card" onclick="selectCharacter(this,'sarah')" id="char-sarah" style="text-align:left;padding:14px;">
+          <div style="font-size:24px;margin-bottom:4px;">💼</div>
+          <div style="font-weight:700;font-size:14px;">Sarah the CFO</div>
+          <div style="font-size:12px;color:var(--text2);">Sharp. Balance-sheet obsessed. Hates uncertainty.</div>
+        </div>
+        <div class="biz-card" onclick="selectCharacter(this,'mike')" id="char-mike" style="text-align:left;padding:14px;">
+          <div style="font-size:24px;margin-bottom:4px;">🔧</div>
+          <div style="font-weight:700;font-size:14px;">Mike the Plumber</div>
+          <div style="font-size:12px;color:var(--text2);">Simple. Direct. "My CPA handles all that."</div>
+        </div>
+      </div>
+
+      <!-- CHAT AREA -->
+      <div class="card" style="min-height:300px;">
+        <div id="chatHistory" style="max-height:300px;overflow-y:auto;margin-bottom:16px;display:flex;flex-direction:column;gap:8px;"></div>
+        <textarea class="response-input" id="userResponse" rows="3" placeholder="Type your response to handle this objection..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-primary" onclick="submitResponse()" style="flex:1;">Submit Response ↗</button>
+          <button class="btn btn-ghost" onclick="newObjection()">New Objection</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEEDBACK + SCORE -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card" id="feedbackCard" style="display:none;">
+        <div class="section-label">AI GRADER FEEDBACK</div>
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px;">
+            <span>Score</span><span id="scoreNum">0/100</span>
+          </div>
+          <div class="score-bar"><div class="score-fill" id="scoreFill" style="background:var(--blue);width:0%"></div></div>
+        </div>
+        <div id="feedbackText" style="font-size:13px;line-height:1.7;color:var(--text2);"></div>
+        <div id="idealResponse" style="margin-top:16px;padding:14px;background:var(--green-light);border-radius:10px;font-size:13px;color:#15803d;font-weight:600;line-height:1.6;display:none;"></div>
+        <button class="btn btn-ghost" onclick="showIdeal()" style="margin-top:10px;width:100%;font-size:13px;">Show Ideal Response</button>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Your Stats</div>
+        <div class="grid-2">
+          <div class="metric">
+            <div class="metric-label">Rounds Played</div>
+            <div class="metric-value metric-blue" id="roundsPlayed">0</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Avg Score</div>
+            <div class="metric-value metric-green" id="avgScore">—</div>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="section-label" style="margin-bottom:8px;">Objection History</div>
+          <div id="objectionHistory" style="font-size:12px;color:var(--text2);line-height:2;"></div>
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--blue-light);border-color:rgba(59,111,232,0.2);">
+        <div class="section-label" style="color:#1d4ed8;">KEY FRAMEWORKS</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#fff;border-radius:8px;padding:10px;font-size:12px;font-weight:600;color:var(--text2);">💡 "Leasing is paying for what you use, not what you don't."</div>
+          <div style="background:#fff;border-radius:8px;padding:10px;font-size:12px;font-weight:600;color:var(--text2);">💡 "Cash in the truck = cash that can't grow your business."</div>
+          <div style="background:#fff;border-radius:8px;padding:10px;font-size:12px;font-weight:600;color:var(--text2);">💡 "The question isn't ownership — it's cost of capital."</div>
+          <div style="background:#fff;border-radius:8px;padding:10px;font-size:12px;font-weight:600;color:var(--text2);">💡 "TRAC = known costs. Finance = unknown end value."</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= MODULE 6: MATH GYM ======= -->
+<div class="page" id="page-mathgym">
+  <div class="page-title">🏋️ Commercial Math Gym</div>
+  <div class="page-subtitle">Train instant recall. Speed is confidence in front of a CFO.</div>
+
+  <div class="grid-2" style="align-items:start;">
+    <div>
+      <div class="card" style="text-align:center;padding:32px;">
+        <div style="display:flex;justify-content:center;gap:16px;margin-bottom:20px;">
+          <button class="btn btn-ghost mod-tab active" onclick="setGymMode('percent')" id="mode-percent">% Mental Math</button>
+          <button class="btn btn-ghost mod-tab" onclick="setGymMode('residual')" id="mode-residual">Residual Calc</button>
+          <button class="btn btn-ghost mod-tab" onclick="setGymMode('mf')" id="mode-mf">Money Factor</button>
+          <button class="btn btn-ghost mod-tab" onclick="setGymMode('payment')" id="mode-payment">Payment Est.</button>
+        </div>
+
+        <div id="gymQuestionWrap">
+          <div id="gymCategoryBadge" class="badge badge-blue" style="margin-bottom:12px;">Mental Math</div>
+          <div class="math-q" id="gymQuestion">Loading...</div>
+          <input type="number" class="math-input" id="gymAnswer" placeholder="?" oninput="checkGym()" onkeydown="if(event.key==='Enter')nextGymQ()">
+          <div id="gymHint" style="font-size:13px;color:var(--text2);margin-top:12px;min-height:20px;"></div>
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:16px;">
+            <button class="btn btn-ghost" onclick="showGymHint()">Show Hint</button>
+            <button class="btn btn-primary" onclick="nextGymQ()">Next →</button>
+          </div>
+        </div>
+
+        <!-- STREAK -->
+        <div style="margin-top:24px;">
+          <div class="section-label">Streak</div>
+          <div class="streak-display" id="streakDisplay"></div>
+          <div style="font-size:13px;color:var(--text2);margin-top:4px;" id="streakCount">0 correct in a row</div>
+        </div>
+      </div>
+
+      <!-- SPEED ROUND -->
+      <div class="card" style="margin-top:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div>
+            <div class="section-label" style="margin-bottom:4px;">Speed Round</div>
+            <div style="font-size:13px;color:var(--text2);">10 questions as fast as possible</div>
+          </div>
+          <button class="btn btn-primary" onclick="startSpeedRound()">Start ⚡</button>
+        </div>
+        <div id="speedRoundArea" style="display:none;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+            <div style="font-size:24px;font-weight:800;color:var(--blue);" id="speedQ">2 + 2 = ?</div>
+            <div style="font-size:24px;font-weight:800;color:var(--red);font-family:'DM Mono';" id="speedTimer">10</div>
+          </div>
+          <input type="number" id="speedAnswer" placeholder="Answer" style="width:100%;padding:12px;border-radius:10px;border:2px solid var(--border);font-size:18px;font-family:'DM Mono';background:var(--surface2);color:var(--text);outline:none;" onkeydown="if(event.key==='Enter')checkSpeed()">
+          <div style="margin-top:12px;height:6px;background:var(--border);border-radius:3px;overflow:hidden;">
+            <div id="speedProgressBar" style="height:100%;background:var(--blue);border-radius:3px;transition:width 0.1s;width:100%;"></div>
+          </div>
+        </div>
+        <div id="speedResult" style="display:none;text-align:center;padding:16px;">
+          <div class="metric-value" id="speedScore" style="font-size:48px;color:var(--blue);">0/10</div>
+          <div style="font-size:14px;color:var(--text2);margin-top:8px;" id="speedTime"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCOREBOARD + PROGRESS -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="grid-2">
+        <div class="metric">
+          <div class="metric-label">Total Answered</div>
+          <div class="metric-value metric-blue" id="gymTotal">0</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Accuracy</div>
+          <div class="metric-value metric-green" id="gymAccuracy">—</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Best Streak</div>
+          <div class="metric-value" style="color:var(--amber);" id="gymBestStreak">0</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">XP Points</div>
+          <div class="metric-value" style="color:var(--purple);" id="gymXP">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Formula Reference</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="background:var(--blue-light);border-radius:8px;padding:12px;">
+            <div style="font-size:11px;font-weight:700;color:#1d4ed8;letter-spacing:0.8px;margin-bottom:4px;">MONEY FACTOR → APR</div>
+            <div style="font-size:15px;font-weight:700;font-family:'DM Mono';color:#1d4ed8;">MF × 2400 = APR</div>
+            <div style="font-size:12px;color:#3b82f6;margin-top:2px;">0.0018 × 2400 = 4.32%</div>
+          </div>
+          <div style="background:var(--green-light);border-radius:8px;padding:12px;">
+            <div style="font-size:11px;font-weight:700;color:#15803d;letter-spacing:0.8px;margin-bottom:4px;">RESIDUAL $</div>
+            <div style="font-size:15px;font-weight:700;font-family:'DM Mono';color:#15803d;">Price × Residual% = $</div>
+            <div style="font-size:12px;color:#16a34a;margin-top:2px;">$80K × 25% = $20K</div>
+          </div>
+          <div style="background:var(--amber-light);border-radius:8px;padding:12px;">
+            <div style="font-size:11px;font-weight:700;color:#92400e;letter-spacing:0.8px;margin-bottom:4px;">20% MENTAL TRICK</div>
+            <div style="font-size:15px;font-weight:700;font-family:'DM Mono';color:#92400e;">÷5 = 20%</div>
+            <div style="font-size:12px;color:#b45309;margin-top:2px;">$85K ÷ 5 = $17K</div>
+          </div>
+          <div style="background:var(--purple-light);border-radius:8px;padding:12px;">
+            <div style="font-size:11px;font-weight:700;color:#6d28d9;letter-spacing:0.8px;margin-bottom:4px;">PAYMENT ESTIMATE</div>
+            <div style="font-size:15px;font-weight:700;font-family:'DM Mono';color:#6d28d9;">(NetCap - Res) ÷ Term + Finance</div>
+            <div style="font-size:12px;color:#7c3aed;margin-top:2px;">Dep charge + Finance charge</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Achievements</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="achievementsGrid">
+          <div class="metric" style="text-align:center;opacity:0.4;" id="ach-streak5">
+            <div style="font-size:24px;">🔥</div>
+            <div style="font-size:12px;font-weight:700;margin-top:4px;">Hot Streak</div>
+            <div style="font-size:11px;color:var(--text2);">5 in a row</div>
+          </div>
+          <div class="metric" style="text-align:center;opacity:0.4;" id="ach-total10">
+            <div style="font-size:24px;">💪</div>
+            <div style="font-size:12px;font-weight:700;margin-top:4px;">Getting Reps</div>
+            <div style="font-size:11px;color:var(--text2);">10 answered</div>
+          </div>
+          <div class="metric" style="text-align:center;opacity:0.4;" id="ach-perfect">
+            <div style="font-size:24px;">🎯</div>
+            <div style="font-size:12px;font-weight:700;margin-top:4px;">Perfect Round</div>
+            <div style="font-size:11px;color:var(--text2);">Speed 10/10</div>
+          </div>
+          <div class="metric" style="text-align:center;opacity:0.4;" id="ach-xp100">
+            <div style="font-size:24px;">⭐</div>
+            <div style="font-size:12px;font-weight:700;margin-top:4px;">100 XP</div>
+            <div style="font-size:11px;color:var(--text2);">Keep going!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== NAVIGATION =====================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelector(`[data-page="${id}"]`).classList.add('active');
+}
+
+// ===================== MODULE 1: TRAC =====================
+let tracChart = null;
+const $ = id => document.getElementById(id);
+
+function fmt(n) { return '$' + Math.round(n).toLocaleString(); }
+function fmtPct(n) { return Math.round(n * 10) / 10 + '%'; }
+
+function calcTRAC() {
+  const vc = +$('vehicleCost').value;
+  const uf = +$('upfitCost').value;
+  const fe = +$('fees').value;
+  const dp = +$('downPayment').value;
+  const term = +$('term').value;
+  const resPct = +$('residualPct').value / 100;
+  const mf = +$('moneyFactor').value;
+
+  // Update labels
+  $('vehicleCostVal').textContent = fmt(vc);
+  $('upfitCostVal').textContent = fmt(uf);
+  $('feesVal').textContent = fmt(fe);
+  $('downPaymentVal').textContent = fmt(dp);
+  $('termVal').textContent = term + ' mo';
+  $('residualPctVal').textContent = Math.round(resPct * 100) + '%';
+  $('moneyFactorVal').textContent = (+$('moneyFactor').value).toFixed(4);
+
+  const capCost = vc + uf + fe;
+  const netCap = capCost - dp;
+  const residualDollar = vc * resPct; // residual on vehicle only
+  const depCharge = (netCap - residualDollar) / term;
+  const finCharge = (netCap + residualDollar) * mf;
+  const monthly = depCharge + finCharge;
+  const apr = mf * 2400;
+  const total = monthly * term;
+
+  $('pipeCapCost').textContent = fmt(capCost);
+  $('pipeDown').textContent = fmt(dp);
+  $('pipeNetCap').textContent = fmt(netCap);
+  $('monthlyPayment').textContent = fmt(monthly);
+  $('totalPayments').textContent = fmt(total);
+  $('residualDollar').textContent = fmt(residualDollar);
+  $('aprBadge').textContent = 'APR: ' + fmtPct(apr);
+
+  // Update actual value slider max
+  $('actualValue').max = vc;
+  if (+$('actualValue').value > vc) $('actualValue').value = Math.round(residualDollar);
+  calcOutcomes();
+  updateTracChart(netCap, residualDollar, term, monthly);
+}
+
+function calcOutcomes() {
+  const actual = +$('actualValue').value;
+  const resPct = +$('residualPct').value / 100;
+  const vc = +$('vehicleCost').value;
+  const residual = vc * resPct;
+  $('actualValueVal').textContent = fmt(actual);
+
+  const diff = actual - residual;
+  if (diff > 0) {
+    $('outcomeUp').textContent = `Customer walks away. Lessor profits +${fmt(diff)}`;
+    $('riskOwner').textContent = `🎉 Market beat residual by ${fmt(diff)} — customer could buy truck at residual and flip it. Lessor absorbed depreciation risk and lost!`;
+    $('riskOwner').style.background = 'var(--green-light)'; $('riskOwner').style.color = '#15803d';
+  } else if (diff < 0) {
+    $('outcomeDown').textContent = `Customer pays difference: ${fmt(Math.abs(diff))}`;
+    $('riskOwner').textContent = `⚠️ Truck worth ${fmt(Math.abs(diff))} LESS than residual — customer must pay the gap on a standard TRAC, or surrender the truck. Residual was set too high!`;
+    $('riskOwner').style.background = 'var(--red-light)'; $('riskOwner').style.color = '#b91c1c';
+  } else {
+    $('riskOwner').textContent = `⚖️ Perfect residual — truck value exactly equals residual. Zero risk for both parties.`;
+    $('riskOwner').style.background = 'var(--amber-light)'; $('riskOwner').style.color = '#92400e';
+  }
+  $('outcomeFlat').textContent = `Residual = ${fmt(residual)} = Market`;
+  $('outcomeDown').textContent = diff < 0 ? `Customer gap: ${fmt(Math.abs(diff))}` : `Would owe: $0`;
+}
+
+function updateTracChart(netCap, residual, term, monthly) {
+  const labels = [];
+  const remaining = [];
+  const resLine = [];
+  for (let i = 0; i <= term; i++) {
+    labels.push('Mo ' + i);
+    const d = netCap - (netCap - residual) * (i / term);
+    remaining.push(Math.round(d));
+    resLine.push(Math.round(residual));
+  }
+  if (tracChart) { tracChart.destroy(); }
+  tracChart = new Chart($('tracChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Cap Cost Remaining', data: remaining, borderColor: '#3B6FE8', backgroundColor: 'rgba(59,111,232,0.08)', fill: true, tension: 0.3, pointRadius: 0 },
+        { label: 'Residual (Floor)', data: resLine, borderColor: '#F59E0B', borderDash: [8, 4], fill: false, tension: 0, pointRadius: 0 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => '$' + ctx.raw.toLocaleString() } }
+      },
+      scales: {
+        x: { ticks: { maxTicksLimit: 8, color: '#9BA3C0', font: { size: 11 } }, grid: { color: '#E2E5EF' } },
+        y: { ticks: { callback: v => '$' + (v/1000).toFixed(0) + 'K', color: '#9BA3C0', font: { size: 11 } }, grid: { color: '#E2E5EF' } }
+      }
+    }
+  });
+}
+
+const scenarios = {
+  standard: { vehicleCost:85000, upfitCost:12000, fees:2500, downPayment:0, term:48, residualPct:25, moneyFactor:0.0018 },
+  highrisk: { vehicleCost:75000, upfitCost:25000, fees:3000, downPayment:0, term:60, residualPct:45, moneyFactor:0.0022 },
+  lowdown: { vehicleCost:95000, upfitCost:8000, fees:2000, downPayment:0, term:60, residualPct:20, moneyFactor:0.0016 },
+  shortterm: { vehicleCost:65000, upfitCost:5000, fees:1500, downPayment:5000, term:24, residualPct:55, moneyFactor:0.002 },
+  bigupfit: { vehicleCost:70000, upfitCost:45000, fees:4000, downPayment:0, term:60, residualPct:15, moneyFactor:0.0019 }
+};
+
+function setScenario(key) {
+  const s = scenarios[key];
+  for (const [k, v] of Object.entries(s)) {
+    const el = $(k);
+    if (el) el.value = v;
+  }
+  document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  calcTRAC();
+}
+
+// ===================== MODULE 2: RESIDUAL ARENA =====================
+let deprChart = null;
+const vehicleData = {
+  pickup: { res: 42, deprY1: 18, color: '#22C55E', name: 'Pickup Truck', emoji: '🛻', why: 'High consumer demand = strong auction prices' },
+  transit: { res: 32, deprY1: 28, color: '#F59E0B', name: 'Transit Van', emoji: '🚐', why: 'Moderate market, high mileage concerns' },
+  box: { res: 18, deprY1: 38, color: '#EF4444', name: 'Box Truck', emoji: '📦', why: 'Specialized = narrow resale market' },
+  service: { res: 22, deprY1: 35, color: '#F97316', name: 'Service Body', emoji: '🔧', why: 'Custom upfit hurts resale significantly' },
+  dump: { res: 28, deprY1: 25, color: '#8B5CF6', name: 'Dump Truck', emoji: '🚛', why: 'Infrastructure demand helps but specialty hurts' },
+  cargo: { res: 30, deprY1: 30, color: '#14B8A6', name: 'Cargo Van', emoji: '🚌', why: 'Balanced market demand' }
+};
+
+const quizQuestions = [
+  { q: 'Which vehicle type depreciates FASTEST in year 1?', answer: 'box', explain: 'Box trucks drop 38% in year 1 — specialized use limits resale buyers.' },
+  { q: 'Which holds its value BEST over 4 years?', answer: 'pickup', explain: 'Pickup trucks hold 42% residual — consumer demand creates a deep resale market.' },
+  { q: 'Which creates the MOST residual risk for a lessor?', answer: 'box', explain: 'Low residual % on box trucks means if the deal goes bad, recovery is terrible.' },
+  { q: 'Which is the SAFEST vehicle for a TRAC lease?', answer: 'pickup', explain: 'High residuals = lower monthly payments AND less risk at lease end.' },
+  { q: 'Custom upfits on service bodies cause what?', answer: 'service', explain: 'Custom bodies reduce the buyer pool dramatically at auction.' }
+];
+let currentQ = 0;
+
+function nextResidualQ() {
+  currentQ = (currentQ + 1) % quizQuestions.length;
+  loadResidualQ();
+}
+
+function loadResidualQ() {
+  const q = quizQuestions[currentQ];
+  $('residualQuestion').textContent = q.q;
+  $('residualResult').style.display = 'none';
+  const choicesEl = $('residualChoices');
+  const choices = Object.keys(vehicleData);
+  choicesEl.innerHTML = choices.map(k => {
+    const v = vehicleData[k];
+    return `<div onclick="checkResidualAnswer('${k}','${q.answer}','${q.explain}')" style="background:var(--surface2);border-radius:12px;padding:14px;cursor:pointer;text-align:center;border:2px solid transparent;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='transparent'">
+      <div style="font-size:28px;">${v.emoji}</div>
+      <div style="font-size:13px;font-weight:700;margin-top:4px;">${v.name}</div>
+    </div>`;
+  }).join('');
+}
+
+function checkResidualAnswer(chosen, correct, explain) {
+  const res = $('residualResult');
+  res.style.display = 'block';
+  if (chosen === correct) {
+    res.style.background = 'var(--green-light)'; res.style.color = '#15803d';
+    res.innerHTML = `✅ Correct! ${explain}`;
+    confetti();
+  } else {
+    res.style.background = 'var(--red-light)'; res.style.color = '#b91c1c';
+    res.innerHTML = `❌ Not quite. The answer is <strong>${vehicleData[correct].emoji} ${vehicleData[correct].name}</strong>. ${explain}`;
+  }
+}
+
+function selectVehicle(el) {
+  document.querySelectorAll('.vehicle-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function initDeprChart() {
+  const years = [0, 1, 2, 3, 4, 5];
+  const deprRates = { pickup:0.82, transit:0.78, box:0.72, service:0.74, dump:0.77, cargo:0.76 };
+  const datasets = Object.entries(vehicleData).map(([k, v]) => {
+    const data = years.map(yr => Math.round(100000 * Math.pow(deprRates[k], yr)));
+    return { label: v.name, data, borderColor: v.color, fill: false, tension: 0.3, borderWidth: 2.5, pointRadius: 3 };
+  });
+  if (deprChart) deprChart.destroy();
+  deprChart = new Chart($('deprChart'), {
+    type: 'line',
+    data: { labels: years.map(y => 'Year ' + y), datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 16 } } },
+      scales: {
+        x: { ticks: { color: '#9BA3C0', font: { size: 11 } }, grid: { color: '#E2E5EF' } },
+        y: { ticks: { callback: v => '$' + (v/1000).toFixed(0) + 'K', color: '#9BA3C0', font: { size: 11 } }, grid: { color: '#E2E5EF' } }
+      }
+    }
+  });
+}
+
+// ===================== MODULE 3: DOWNTIME =====================
+let downtimeChart = null;
+let currentBizRevenue = 1800;
+const bizTalkTracks = {
+  hvac: "Mr. Johnson, you mentioned downtime — let's put a real number on it. With {trucks} HVAC trucks down for {days} days at {rev}/truck/day, that's {total} gone. That's not counting callbacks, lost customers, or emergency subs. A well-structured TRAC means newer trucks, lower repair frequency, and predictable costs. What does one service call cost you versus a $X/month payment?",
+  plumbing: "In plumbing, emergency calls are where the real money is. If your truck's down during a burst pipe season, you lose not just the job but the customer forever. {total} in just {days} days. What does your best truck make you on an average day?",
+  electrical: "Commercial electrical is all about reputation and show-up rate. {total} in lost revenue when {trucks} truck(s) are down for {days} days — plus potential contract penalties. What's your liability on a commercial job if you can't show?",
+  roofing: "Roofing is weather-dependent — every down day is gone forever. {total} in {days} days. You can't make that back. A newer fleet means better reliability and insurance rates. How often do your current trucks need unexpected repairs?",
+  construction: "{total} in {days} days. In construction that's not just revenue — it's penalties, subcontractor costs, and project delays. A predictable lease payment beats unpredictable breakdowns every time.",
+  landscaping: "Landscaping runs on tight margins and volume. {total} over {days} days from just {trucks} truck(s). Spring is money season — one breakdown at peak can cost you {total} and a client. How old is your current fleet?"
+};
+
+function selectBiz(el, type, rev) {
+  document.querySelectorAll('.biz-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  currentBizRevenue = rev;
+  $('revPerTruck').value = rev;
+  $('revPerTruckVal').textContent = '$' + rev.toLocaleString();
+  calcDowntime();
+}
+
+function calcDowntime() {
+  const rev = +$('revPerTruck').value;
+  const days = +$('daysDown').value;
+  const trucks = +$('trucksAffected').value;
+  const margin = +$('profitMargin').value / 100;
+  $('revPerTruckVal').textContent = fmt(rev);
+  $('daysDownVal').textContent = days + ' days';
+  $('trucksAffectedVal').textContent = trucks + ' truck' + (trucks > 1 ? 's' : '');
+  $('profitMarginVal').textContent = Math.round(margin * 100) + '%';
+
+  const totalLoss = rev * days * trucks;
+  const profitLoss = totalLoss * margin;
+  const jobs = Math.round(days * trucks * 2.5);
+  const annual = totalLoss * 4;
+  const avgLease = 1500;
+
+  $('revLost').textContent = fmt(totalLoss);
+  $('revLostSub').textContent = `${trucks} truck(s) × ${days} days × ${fmt(rev)}/day`;
+  $('profitLost').textContent = fmt(profitLoss);
+  $('jobsMissed').textContent = jobs;
+  $('annualCost').textContent = fmt(annual);
+  $('vsLease').textContent = `Annual downtime = ${Math.round(annual / (avgLease * 12 * trucks) * 10) / 10}× the annual lease cost of ${trucks} truck(s)`;
+
+  // Talk track
+  const selected = document.querySelector('.biz-card.selected');
+  const bizType = selected ? selected.id.replace('biz-', '') : 'hvac';
+  const template = bizTalkTracks[bizType] || bizTalkTracks.hvac;
+  const track = template.replace('{trucks}', trucks).replace('{days}', days).replace('{rev}', fmt(rev)).replace('{total}', fmt(totalLoss)).replace('{total}', fmt(totalLoss));
+  $('talkTrack').textContent = '"' + track + '"';
+
+  // Chart
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const monthlyLosses = months.map(() => Math.round(totalLoss * (0.5 + Math.random())));
+  if (downtimeChart) downtimeChart.destroy();
+  downtimeChart = new Chart($('downtimeChart'), {
+    type: 'bar',
+    data: {
+      labels: months,
+      datasets: [{ label: 'Downtime Cost', data: monthlyLosses, backgroundColor: '#EF4444', borderRadius: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#9BA3C0', font: { size: 11 } }, grid: { display: false } },
+        y: { ticks: { callback: v => '$' + (v/1000).toFixed(0) + 'K', color: '#9BA3C0', font: { size: 11 } }, grid: { color: '#E2E5EF' } }
+      }
+    }
+  });
+}
+
+// ===================== MODULE 4: WAR ROOM =====================
+let warChart = null;
+
+function calcWarRoom() {
+  const vehicle = +$('wrVehicle').value;
+  const term = +$('wrTerm').value;
+  const taxRate = +$('wrTax').value / 100;
+  const rate = +$('wrRate').value / 100;
+  const resPct = +$('wrResidual').value / 100;
+  const capital = +$('wrCapital').value;
+
+  $('wrVehicleVal').textContent = fmt(vehicle);
+  $('wrTermVal').textContent = term + ' mo';
+  $('wrTaxVal').textContent = Math.round(taxRate * 100) + '%';
+  $('wrRateVal').textContent = fmtPct(rate * 100);
+  $('wrResidualVal').textContent = Math.round(resPct * 100) + '%';
+  $('wrCapitalVal').textContent = fmt(capital);
+
+  // TRAC
+  const tracRes = vehicle * resPct;
+  const tracMF = rate / 2400;
+  const tracDep = (vehicle - tracRes) / term;
+  const tracFin = (vehicle + tracRes) * tracMF;
+  const tracPmt = tracDep + tracFin;
+  const tracTaxSave = tracPmt * taxRate;
+  const tracNet = tracPmt - tracTaxSave;
+
+  // Finance (assume 10% down)
+  const finDown = vehicle * 0.10;
+  const finLoan = vehicle - finDown;
+  const monthRate = rate / 12;
+  const finPmt = finLoan * (monthRate * Math.pow(1 + monthRate, term)) / (Math.pow(1 + monthRate, term) - 1);
+  const finInterestSave = finPmt * 0.4 * taxRate; // approx interest portion tax benefit
+  const finNet = finPmt - finInterestSave;
+
+  // Cash
+  const cashDep = vehicle / (term / 12) / 12 * 0.8; // depreciation deduction per month
+  const cashTaxSave = cashDep * taxRate;
+  const cashOppCost = vehicle * 0.06 / 12; // opportunity cost of capital
+  const cashEffective = cashOppCost;
+
+  // Set values
+  $('wrTracPmt').textContent = fmt(tracPmt) + '/mo';
+  $('wrTracCash').textContent = '$0 down';
+  $('wrTracTax').textContent = fmt(tracTaxSave * term) + ' over term';
+  $('wrTracBS').textContent = 'Off-sheet';
+  $('wrTracRisk').textContent = 'Shared';
+  $('wrTracWC').textContent = fmt(capital) + ' freed';
+
+  $('wrFinPmt').textContent = fmt(finPmt) + '/mo';
+  $('wrFinDown').textContent = fmt(finDown) + ' down';
+  $('wrFinTax').textContent = fmt(finInterestSave * term) + ' over term';
+  $('wrFinBS').textContent = 'On-sheet';
+  $('wrFinRisk').textContent = 'You own it';
+  $('wrFinWC').textContent = fmt(finDown) + ' tied up';
+
+  $('wrCashReq').textContent = fmt(vehicle) + ' upfront';
+  $('wrCashTax').textContent = fmt(cashTaxSave * term) + ' over term';
+  $('wrCashWC').textContent = fmt(vehicle) + ' locked';
+
+  // Determine winner
+  const scores = { TRAC: tracNet, Finance: finNet, Cash: cashEffective };
+  const winner = Object.entries(scores).sort((a, b) => a[1] - b[1])[0][0];
+  
+  // Badges
+  $('tracBadge').textContent = winner === 'TRAC' ? '🏆 Best for Cash Flow' : 'Lower Payment';
+  $('financeBadge').textContent = winner === 'Finance' ? '🏆 Balanced Choice' : 'You Build Equity';
+  $('cashBadge').textContent = winner === 'Cash' ? '🏆 No Payments' : 'Most Capital Tied';
+
+  document.getElementById('colTRAC').classList.toggle('winner', winner === 'TRAC');
+  document.getElementById('colFinance').classList.toggle('winner', winner === 'Finance');
+  document.getElementById('colCash').classList.toggle('winner', winner === 'Cash');
+
+  $('warWinner').textContent = winner === 'TRAC' ? '🏆 TRAC wins — lowest effective monthly cost, most capital preserved' : winner === 'Finance' ? '🏆 Finance wins — equity building makes sense at this rate' : '🏆 Cash wins — opportunity cost is low with strong capital position';
+
+  // Chart
+  if (warChart) warChart.destroy();
+  warChart = new Chart($('warChart'), {
+    type: 'bar',
+    data: {
+      labels: ['TRAC Lease', 'Finance (Loan)', 'Cash (Opp. Cost)'],
+      datasets: [{
+        label: 'Effective Monthly Cost',
+        data: [Math.round(tracNet), Math.round(finNet), Math.round(cashOppCost)],
+        backgroundColor: ['#3B6FE8', '#8B5CF6', '#F59E0B'],
+        borderRadius: 8
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: '#9BA3C0' }, grid: { display: false } },
+        y: { ticks: { callback: v => '$' + v.toLocaleString(), color: '#9BA3C0' }, grid: { color: '#E2E5EF' } }
+      }
+    }
+  });
+}
+
+// ===================== MODULE 5: OBJECTIONS =====================
+let currentCharacter = 'dave';
+let currentObjection = null;
+let roundsPlayed = 0;
+let totalScore = 0;
+let objectionHistory = [];
+
+const characters = {
+  dave: { name: 'Dave the Contractor', emoji: '👷', style: 'blunt and skeptical' },
+  ray: { name: 'Ray the Fleet Owner', emoji: '🚚', style: 'analytical and data-driven' },
+  sarah: { name: 'Sarah the CFO', emoji: '💼', style: 'sharp and balance-sheet focused' },
+  mike: { name: 'Mike the Plumber', emoji: '🔧', style: 'simple and direct' }
+};
+
+const objections = {
+  dave: [
+    { obj: "I've been buying my trucks cash for 20 years. Leasing is throwing money away.", ideal: "Dave, I respect that. Buying cash works — but let me ask: what's that $80K doing sitting in a truck versus staying in your business? TRAC leasing isn't about 'throwing money away' — it's about using the truck's value efficiently. You pay for what you use, not what it's worth the day you sell. And at end of term, you control the outcome.", keywords: ['opportunity cost','capital','what you use','end of term'] },
+    { obj: "I own everything I have. No bank is going to own my truck.", ideal: "Dave, I get it — that ownership mindset built your business. But on a TRAC lease, you get the truck's full utility and control its future. The question isn't who holds the title — it's what makes your money work hardest. What's your ROI on cash sitting in a depreciating truck?", keywords: ['utility','ROI','depreciation','money work'] },
+    { obj: "My last three trucks are all paid off. I don't have any payments.", ideal: "That's actually the right time to have this conversation. Your working capital is freed up — but are those trucks costing you in repairs, downtime, and inefficiency? Newer trucks on a TRAC mean predictable costs instead of surprise repair bills.", keywords: ['downtime','predictable','repair','working capital'] }
+  ],
+  ray: [
+    { obj: "My CPA analyzed this and says financing is better for our tax situation.", ideal: "I'd love to see that analysis — CPAs often compare loan interest deduction vs. lease payments, but TRAC leases let you deduct 100% of the payment as an operating expense. Depending on your tax structure, that's often better than just the interest portion of a loan. Can we run the numbers side by side?", keywords: ['operating expense','100%','deduction','interest','analysis'] },
+    { obj: "If I lease, I lose the residual value when the market is up.", ideal: "On a TRAC lease, you DON'T lose that upside. If the truck is worth more than the residual at end of term, you can buy it at the residual price and profit — or the lessor pays you the difference. TRAC actually protects you in both directions.", keywords: ['buy','residual','upside','both directions','profit'] }
+  ],
+  sarah: [
+    { obj: "I hate residual risk. What if the truck is worth less than the residual?", ideal: "That's exactly why TRAC terms are structured with conservative residuals. And on a modified TRAC, you can cap your exposure. The alternative — finance — means you bear 100% of depreciation risk with no floor. At least TRAC gives you a known number to plan around.", keywords: ['conservative','cap','floor','depreciation risk','known'] },
+    { obj: "Leasing doesn't appear on our balance sheet which makes our debt ratios look better, but I know that's just accounting.", ideal: "You're right that sophisticated lenders see through it. But the real balance sheet benefit is what's NOT in the truck — that capital can be deployed in your core business at a higher return than a depreciating truck. The ratio benefit is a bonus.", keywords: ['return','deployed','capital','bonus','core business'] }
+  ],
+  mike: [
+    { obj: "My CPA says finance. He handles all that stuff.", ideal: "Your CPA is looking out for you — that's great. Let's get him the TRAC numbers so he can compare apples to apples. The key thing he needs to see is the monthly deduction vs. loan interest deduction. Most CPAs say TRAC when they see the full picture.", keywords: ['CPA','compare','deduction','full picture','numbers'] },
+    { obj: "I just don't trust leasing. Feels like a trap.", ideal: "Fair — a lot of people feel that way about consumer leases. TRAC is different: it's a commercial structure. You know every number upfront — payment, term, residual. No surprises, no hidden fees. Can I walk you through the exact numbers on a truck you're considering?", keywords: ['commercial','upfront','no surprises','TRAC','numbers'] }
+  ]
+};
+
+function selectCharacter(el, char) {
+  document.querySelectorAll('[id^=char-]').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  currentCharacter = char;
+  newObjection();
+}
+
+function newObjection() {
+  const charData = characters[currentCharacter];
+  const pool = objections[currentCharacter] || objections.dave;
+  currentObjection = pool[Math.floor(Math.random() * pool.length)];
+  $('feedbackCard').style.display = 'none';
+  $('userResponse').value = '';
+
+  const chat = $('chatHistory');
+  chat.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <div style="font-size:28px;">${charData.emoji}</div>
+      <div><strong style="font-size:14px;">${charData.name}</strong><br><span style="font-size:12px;color:var(--text2);">${charData.style}</span></div>
+    </div>
+    <div class="chat-bubble">"${currentObjection.obj}"</div>
+  `;
+}
+
+function submitResponse() {
+  const resp = $('userResponse').value.trim();
+  if (!resp || !currentObjection) return;
+
+  const keywords = currentObjection.keywords;
+  const lower = resp.toLowerCase();
+  const hits = keywords.filter(kw => lower.includes(kw.toLowerCase()));
+  const score = Math.min(100, Math.round((hits.length / keywords.length) * 70) + (resp.length > 80 ? 20 : 10) + (resp.includes('?') ? 10 : 0));
+
+  roundsPlayed++;
+  totalScore += score;
+  objectionHistory.push({ obj: currentObjection.obj.slice(0, 40) + '...', score });
+  $('roundsPlayed').textContent = roundsPlayed;
+  $('avgScore').textContent = Math.round(totalScore / roundsPlayed) + '%';
+
+  const chat = $('chatHistory');
+  chat.innerHTML += `<div class="chat-bubble mine">"${resp}"</div>`;
+
+  $('feedbackCard').style.display = 'block';
+  $('scoreNum').textContent = score + '/100';
+  $('scoreFill').style.width = score + '%';
+  $('scoreFill').style.background = score >= 70 ? 'var(--green)' : score >= 40 ? 'var(--amber)' : 'var(--red)';
+
+  const missingKws = keywords.filter(kw => !lower.includes(kw.toLowerCase()));
+  let feedback = score >= 70 ? '✅ Strong response! ' : score >= 40 ? '⚠️ Good start, but missing key points. ' : '❌ Keep practicing. ';
+  if (missingKws.length > 0) feedback += `Try to mention: ${missingKws.join(', ')}.`;
+  $('feedbackText').textContent = feedback;
+  $('idealResponse').textContent = '💡 Ideal: "' + currentObjection.ideal + '"';
+  $('idealResponse').style.display = 'none';
+
+  $('objectionHistory').innerHTML = objectionHistory.slice(-5).reverse().map(h => `<div style="display:flex;justify-content:space-between;"><span>${h.obj}</span><span style="font-weight:700;color:${h.score>=70?'var(--green)':h.score>=40?'var(--amber)':'var(--red)'}">${h.score}%</span></div>`).join('');
+
+  if (score >= 80) confetti();
+}
+
+function showIdeal() { $('idealResponse').style.display = 'block'; }
+
+// ===================== MODULE 6: MATH GYM =====================
+let gymMode = 'percent';
+let gymQ = null;
+let gymStreak = 0;
+let gymBestStreak = 0;
+let gymTotal = 0;
+let gymCorrect = 0;
+let gymXP = 0;
+let streakHistory = [];
+
+const gymModes = {
+  percent: {
+    label: 'Mental Math',
+    gen: () => {
+      const base = [20, 15, 25, 10, 30][Math.floor(Math.random() * 5)];
+      const num = Math.round((Math.random() * 8 + 2)) * 10000;
+      const ans = Math.round(num * base / 100);
+      return { q: `${base}% of $${num.toLocaleString()} = ?`, a: ans, hint: `Divide by ${100/base}, then multiply back. ${num.toLocaleString()} ÷ ${100/base} = ${(num/(100/base)).toLocaleString()}` };
+    }
+  },
+  residual: {
+    label: 'Residual Calc',
+    gen: () => {
+      const price = Math.round((Math.random() * 8 + 4)) * 10000;
+      const pct = [15, 20, 25, 30, 35, 40][Math.floor(Math.random() * 6)];
+      const ans = Math.round(price * pct / 100);
+      return { q: `$${price.toLocaleString()} truck, ${pct}% residual = ?`, a: ans, hint: `${price.toLocaleString()} × 0.${pct.toString().padStart(2,'0')} = ${ans.toLocaleString()}` };
+    }
+  },
+  mf: {
+    label: 'Money Factor',
+    gen: () => {
+      const mfs = [0.0008, 0.0012, 0.0015, 0.0018, 0.0020, 0.0022, 0.0025, 0.0030];
+      const mf = mfs[Math.floor(Math.random() * mfs.length)];
+      const apr = Math.round(mf * 2400 * 10) / 10;
+      return { q: `MF ${mf.toFixed(4)} × 2400 = ?%`, a: apr, hint: `${mf} × 2400 = ${apr}% APR` };
+    }
+  },
+  payment: {
+    label: 'Payment Est.',
+    gen: () => {
+      const netCap = Math.round((Math.random() * 6 + 4)) * 10000;
+      const res = Math.round(netCap * 0.25);
+      const term = 48;
+      const mf = 0.0018;
+      const dep = Math.round((netCap - res) / term);
+      const fin = Math.round((netCap + res) * mf);
+      const pmt = dep + fin;
+      return { q: `NetCap $${netCap.toLocaleString()}, Res $${res.toLocaleString()}, 48mo @0.0018 MF ≈ $?/mo`, a: pmt, hint: `Dep charge: (${netCap.toLocaleString()}-${res.toLocaleString()})÷48=$${dep}. Fin charge: (${netCap.toLocaleString()}+${res.toLocaleString()})×0.0018=$${fin}. Total=$${pmt}` };
+    }
+  }
+};
+
+function setGymMode(mode) {
+  gymMode = mode;
+  document.querySelectorAll('[id^=mode-]').forEach(b => b.classList.remove('active'));
+  $('mode-' + mode).classList.add('active');
+  nextGymQ();
+}
+
+function nextGymQ() {
+  gymQ = gymModes[gymMode].gen();
+  $('gymQuestion').textContent = gymQ.q;
+  $('gymCategoryBadge').textContent = gymModes[gymMode].label;
+  const inp = $('gymAnswer');
+  inp.value = '';
+  inp.className = 'math-input';
+  $('gymHint').textContent = '';
+}
+
+function checkGym() {
+  const val = parseFloat($('gymAnswer').value);
+  if (isNaN(val)) return;
+  const tolerance = gymMode === 'mf' ? 0.1 : Math.max(100, gymQ.a * 0.02);
+  if (Math.abs(val - gymQ.a) <= tolerance) {
+    $('gymAnswer').className = 'math-input correct';
+    gymStreak++;
+    gymCorrect++;
+    gymTotal++;
+    gymXP += 10 + gymStreak * 2;
+    if (gymStreak > gymBestStreak) gymBestStreak = gymStreak;
+    updateGymStats();
+    updateStreak(true);
+    setTimeout(() => nextGymQ(), 800);
+  }
+}
+
+function showGymHint() { $('gymHint').textContent = '💡 ' + (gymQ?.hint || 'No hint available'); }
+
+function updateGymStats() {
+  $('gymTotal').textContent = gymTotal;
+  $('gymAccuracy').textContent = gymTotal > 0 ? Math.round(gymCorrect / gymTotal * 100) + '%' : '—';
+  $('gymBestStreak').textContent = gymBestStreak;
+  $('gymXP').textContent = gymXP;
+  // Achievements
+  if (gymStreak >= 5) { $('ach-streak5').style.opacity = '1'; $('ach-streak5').style.background = 'var(--amber-light)'; }
+  if (gymTotal >= 10) { $('ach-total10').style.opacity = '1'; $('ach-total10').style.background = 'var(--green-light)'; }
+  if (gymXP >= 100) { $('ach-xp100').style.opacity = '1'; $('ach-xp100').style.background = 'var(--purple-light)'; }
+}
+
+function updateStreak(hit) {
+  streakHistory.push(hit);
+  if (streakHistory.length > 10) streakHistory.shift();
+  const d = $('streakDisplay');
+  d.innerHTML = streakHistory.map(h => `<div class="streak-dot ${h ? 'hit' : 'miss'}"></div>`).join('');
+  $('streakCount').textContent = gymStreak + ' correct in a row';
+  if (!hit) { gymStreak = 0; }
+}
+
+// Speed Round
+let speedQuestions = [], speedIdx = 0, speedCorrect = 0, speedTimerInterval = null, speedStart = 0;
+
+function startSpeedRound() {
+  speedQuestions = Array.from({length: 10}, () => gymModes['percent'].gen());
+  speedIdx = 0; speedCorrect = 0;
+  $('speedRoundArea').style.display = 'block';
+  $('speedResult').style.display = 'none';
+  speedStart = Date.now();
+  loadSpeedQ();
+}
+
+function loadSpeedQ() {
+  if (speedIdx >= speedQuestions.length) { endSpeedRound(); return; }
+  const q = speedQuestions[speedIdx];
+  $('speedQ').textContent = q.q;
+  $('speedAnswer').value = '';
+  $('speedAnswer').focus();
+  let t = 15;
+  clearInterval(speedTimerInterval);
+  $('speedProgressBar').style.width = '100%';
+  speedTimerInterval = setInterval(() => {
+    t--;
+    $('speedTimer').textContent = t;
+    $('speedProgressBar').style.width = (t / 15 * 100) + '%';
+    if (t <= 0) { clearInterval(speedTimerInterval); speedIdx++; loadSpeedQ(); }
+  }, 1000);
+}
+
+function checkSpeed() {
+  const val = parseFloat($('speedAnswer').value);
+  const q = speedQuestions[speedIdx];
+  if (Math.abs(val - q.a) <= Math.max(100, q.a * 0.02)) speedCorrect++;
+  clearInterval(speedTimerInterval);
+  speedIdx++;
+  loadSpeedQ();
+}
+
+function endSpeedRound() {
+  clearInterval(speedTimerInterval);
+  $('speedRoundArea').style.display = 'none';
+  $('speedResult').style.display = 'block';
+  const elapsed = Math.round((Date.now() - speedStart) / 1000);
+  $('speedScore').textContent = speedCorrect + '/10';
+  $('speedScore').style.color = speedCorrect >= 8 ? 'var(--green)' : speedCorrect >= 5 ? 'var(--amber)' : 'var(--red)';
+  $('speedTime').textContent = `Completed in ${elapsed}s`;
+  if (speedCorrect === 10) { $('ach-perfect').style.opacity = '1'; $('ach-perfect').style.background = 'var(--green-light)'; confetti(); }
+}
+
+// ===================== CONFETTI =====================
+function confetti() {
+  const colors = ['#3B6FE8','#22C55E','#F59E0B','#EF4444','#8B5CF6','#14B8A6'];
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDelay = Math.random() * 0.5 + 's';
+    el.style.width = el.style.height = (8 + Math.random() * 8) + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+  }
+}
+
+// ===================== INIT =====================
+window.onload = () => {
+  calcTRAC();
+  initDeprChart();
+  loadResidualQ();
+  calcDowntime();
+  calcWarRoom();
+  newObjection();
+  nextGymQ();
+  updateStreak(null);
+};
+</script>
+</body>
+</html>
